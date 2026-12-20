@@ -1,5 +1,3 @@
-export default function node(value){
-    let left = null
-    let right = null
+export default function node(value, left = null, right = null){
     return {value, left, right}
 }
