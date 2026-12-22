@@ -81,31 +81,98 @@ export default function Tree(arr) {
         }
     }
 
-    const delete = (value) => {
+    const deleteItem = (value) => {
+        //An iterative, long, unreadable solution I came up with. interchangeably, you could use a recursive solution that will return the tree without the specified node (instead of returning nothing), so that you can say that deleting the value from the tree is like deleting the value from a subtree... There's more to it, read the solution here: https://www.geeksforgeeks.org/dsa/deletion-in-binary-search-tree/.
         let node = root
         while (true){
-            if (node.value === value){
-                if (node.left === null && node.right === null){
-                    node.value = value
-                    return
-                } else if (node.left === null){
+            if (node === null) {
+                return
+            } else if (value < node.value){
+                if (node.left.value === value) {
+                    if (node.left.left === null && node.left.right === null){
+                        node.left = null
+                        return
+                    }
+                }
+                node = node.left
+            } else if  (value > node.value){
+                if (node.right.value === value) {
+                    if (node.right.left === null && node.right.right === null){
+                        node.right = null
+                        return
+                    }
+                }
+                node = node.right
+            } else if (node.value === value){
+                if (node.left === null){
                     node.value = node.right.value
-                    node.right = null
+                    node.right = node.right.right
+                    node.left = node.right.left
                     return
                 } else if (node.right === null){
                     node.value = node.left.value
-                    node.left = null
+                    node.right = node.left.right
+                    node.left = node.left.left
                     return
                 } else {
                     //take the lowest of the right tree or the highest of the right tree and replace in with the root (node)
+                    let tmpNode = node.right
+                    if (tmpNode.left === null){
+                        node.value = node.right.value
+                        node.right = node.right.right
+                        return
+                    } else {
+                        while (true){
+                            if (tmpNode.left.left === null){
+                                node.value = tmpNode.left.value
+                                tmpNode.left = tmpNode.left.right
+                                return
+                            } else {
+                                tmpNode = tmpNode.left
+                            }
+                        }
+                    }
                 }
             }
         }
     }
-    return {root, prettyPrint, includes, insert, delete}
+
+    //recursively. there is an iterative solution that I will maybe try to implement later.
+    const levelOrderForEach = (callback, queueHead = {...root}, queueTail = queueHead) => {
+        debugger
+        let newQueueTail
+        if (queueHead === null || queueHead === undefined) return
+        callback(queueHead.value)
+        if (queueHead.left === null && queueHead.right === null){
+            newQueueTail = queueTail
+        }
+        if (queueHead.left !== null) {
+            queueTail.next = queueHead.left
+            newQueueTail = queueTail.next
+        }
+        if (queueHead.right !== null) {
+            if (queueTail.next !== null && queueTail.next !== undefined){
+                queueTail.next.next = queueHead.right
+                newQueueTail = queueTail.next.next
+            } else {
+                queueTail.next = queueHead.right
+                newQueueTail = queueTail.next
+            }
+        }
+
+        const newQueueHead = queueHead.next
+        if (newQueueHead === undefined) return 
+        levelOrderForEach(callback, newQueueHead, newQueueTail)
+
+    }
+
+
+    return {root, prettyPrint, includes, insert, deleteItem, levelOrderForEach}
 }
 
-const myTree = new Tree([1,65,32,7,8,7,1,9,3,65])
+const myTree = new Tree([1,65,32,7,8,7,1,9,3,65,2,5,378,57,357,347,3,73,73,73])
 myTree.insert(4)
 myTree.insert(5)
+myTree.deleteItem(3)
 myTree.prettyPrint()
+myTree.levelOrderForEach((x) => console.log(x))
