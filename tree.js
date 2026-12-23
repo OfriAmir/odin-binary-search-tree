@@ -137,9 +137,10 @@ export default function Tree(arr) {
         }
     }
 
-    //recursively. there is an iterative solution that I will maybe try to implement later.
+    // recursively. there is an iterative solution that I will maybe try to implement later.
+    // Also, makes use of a linked list
     const levelOrderForEach = (callback, queueHead = {...root}, queueTail = queueHead) => {
-        debugger
+        if (!(callback instanceof Function)) throw TypeError("First argument is not a function")
         let newQueueTail
         if (queueHead === null || queueHead === undefined) return
         callback(queueHead.value)
@@ -166,8 +167,70 @@ export default function Tree(arr) {
 
     }
 
+    const inOrderForEach = (callback, node = root) => {
+        if (!(callback instanceof Function)) throw TypeError("First argument is not a function")
+        if (node === null) return
+        inOrderForEach(callback, node.left)
+        callback(node.value)
+        inOrderForEach(callback, node.right)
+    }
 
-    return {root, prettyPrint, includes, insert, deleteItem, levelOrderForEach}
+    const preOrderForEach = (callback, node = root) => {
+        if (!(callback instanceof Function)) throw TypeError("First argument is not a function")
+        if (node === null) return
+        callback(node.value)
+        preOrderForEachOrderForEach(callback, node.left)
+        preOrderForEach(callback, node.right)
+    }
+
+    const postOrderForEach = (callback, node = root) => {
+        if (!(callback instanceof Function)) throw TypeError("First argument is not a function")
+        if (node === null) return
+        postOrderForEach(callback, node.left)
+        postOrderForEach(callback, node.right)
+        callback(node.value)
+    }
+
+    const height = (value, node = root) => {
+        if (node === null) return
+        if (node.value === value) {
+            let leftHeight = 0
+            let rightHeight = 0
+            if (node.left === null && node.right === null) {
+                return 0
+            }
+            if (node.right !== null){
+                rightHeight = height(node.right.value, node.right)
+            }
+            if (node.left !== null){
+                leftHeight = height(node.right.value, node.right)
+            }
+            [leftHeight, rightHeight].forEach(item => {
+                if (item === undefined) item = 0
+            })
+            return Math.max(leftHeight, rightHeight) + 1
+        }
+        if (value < node.value){
+            return height(value, node.left)
+        } else if (value > node.value){
+            return height(value, node.right)
+        }
+    }
+
+    const depth = (value, node = root, result = 1) => {
+        if (node === null || node === undefined) return
+        if (node.value === value) return result
+        else {
+            result++
+            if (value < node.value){
+                return depth(value, node.left, result)
+            } else if (value > node.value){
+                return depth(value, node.right, result)
+            }
+        }        
+    }
+
+    return {root, prettyPrint, includes, insert, deleteItem, levelOrderForEach, inOrderForEach, preOrderForEach, postOrderForEach, height, depth}
 }
 
 const myTree = new Tree([1,65,32,7,8,7,1,9,3,65,2,5,378,57,357,347,3,73,73,73])
@@ -175,4 +238,5 @@ myTree.insert(4)
 myTree.insert(5)
 myTree.deleteItem(3)
 myTree.prettyPrint()
-myTree.levelOrderForEach((x) => console.log(x))
+console.log(myTree.height(9))
+
