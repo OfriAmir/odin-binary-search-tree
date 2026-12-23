@@ -1,6 +1,6 @@
 import nodeIns from "./node.js"
 
-export default function Tree(arr) {
+export default function tree(arr) {
     const fixedArr = (function(){
         const fixedArr = arr
         .reduce((resultArr, num) => {
@@ -25,7 +25,7 @@ export default function Tree(arr) {
         return root
     }
 
-    const root = buildTree(fixedArr)
+    let root = buildTree(fixedArr)
 
     const prettyPrint = (node = root, prefix = '', isLeft = true) => {
         if (node === null || node === undefined) {
@@ -179,7 +179,7 @@ export default function Tree(arr) {
         if (!(callback instanceof Function)) throw TypeError("First argument is not a function")
         if (node === null) return
         callback(node.value)
-        preOrderForEachOrderForEach(callback, node.left)
+        preOrderForEach(callback, node.left)
         preOrderForEach(callback, node.right)
     }
 
@@ -203,7 +203,7 @@ export default function Tree(arr) {
                 rightHeight = height(node.right.value, node.right)
             }
             if (node.left !== null){
-                leftHeight = height(node.right.value, node.right)
+                leftHeight = height(node.left.value, node.left)
             }
             [leftHeight, rightHeight].forEach(item => {
                 if (item === undefined) item = 0
@@ -230,13 +230,62 @@ export default function Tree(arr) {
         }        
     }
 
-    return {root, prettyPrint, includes, insert, deleteItem, levelOrderForEach, inOrderForEach, preOrderForEach, postOrderForEach, height, depth}
+    const isBalanced = (node = root) => {
+        if (node === undefined) return
+        if (node === null) return true
+        let leftHeight = 0
+        let rightHeight = 0
+        let leftIsBalanced = true
+        let rightIsBalanced = true
+        if (node.left !== null){
+            leftHeight = height(node.left.value, node.left)
+            leftIsBalanced = isBalanced(node.left)
+        }
+        if (node.right !== null){
+            rightHeight = height(node.right.value, node.right)
+            rightIsBalanced = isBalanced(node.right)
+        }
+        const hasRequiredHeightDifference = [-1,0,1].includes(leftHeight - rightHeight)
+        const hasBalancedSubtrees = (leftIsBalanced && rightIsBalanced) ? true : false
+        if (hasRequiredHeightDifference && hasBalancedSubtrees) return true
+        else return false
+    }
+
+    const rebalance = (node = root) => {
+        const valuesArr = []
+        //in order traversal of a binary search tree gives the sorted values, so I don't need to sort the array.
+        inOrderForEach(val => valuesArr.push(val), node)
+        root = buildTree(valuesArr)
+        return root
+    }
+
+    return {prettyPrint, includes, insert, deleteItem, levelOrderForEach, inOrderForEach, preOrderForEach, postOrderForEach, height, depth, isBalanced, rebalance}
 }
 
-const myTree = new Tree([1,65,32,7,8,7,1,9,3,65,2,5,378,57,357,347,3,73,73,73])
-myTree.insert(4)
-myTree.insert(5)
-myTree.deleteItem(3)
-myTree.prettyPrint()
-console.log(myTree.height(9))
+const driverFunc = (() => {
+    const randomArr = []
+    for (let i = 0; i < 20; i++){
+        randomArr.push(Math.floor(Math.random()*100))
+    }
+    const myTree = tree(randomArr)
+    console.log(myTree.isBalanced())
+    myTree.levelOrderForEach(n => console.log(n))
+    myTree.inOrderForEach(n => console.log(n))
+    myTree.preOrderForEach(n => console.log(n))
+    myTree.postOrderForEach(n => console.log(n))
+    myTree.insert(101)
+    myTree.insert(1001)
+    myTree.insert(7124)
+    myTree.insert(192)
+    myTree.insert(14141)
+    myTree.insert(347)
+    myTree.insert(212)
+    console.log(myTree.isBalanced())
+    myTree.rebalance()
+    console.log(myTree.isBalanced())
+    myTree.levelOrderForEach(n => console.log(n))
+    myTree.inOrderForEach(n => console.log(n))
+    myTree.preOrderForEach(n => console.log(n))
+    myTree.postOrderForEach(n => console.log(n))
+})()
 
